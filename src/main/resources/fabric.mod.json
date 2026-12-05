@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "sails_airships_hotfix",
+  "version": "${version}",
+  "name": "Sails and Airships Hotfix",
+  "description": "Fixes players being disconnected from a world after a /reload or a second world load (recipe sync of Sails and Airships' sail dyeing and flag recipes). Does nothing without Sails and Airships.",
+  "authors": ["alec-scott"],
+  "contact": { "sources": "https://github.com/alec-scott/sails-airships-hotfix" },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["io.github.alecscott.sailshotfix.SailsHotfix"] },
+  "mixins": ["sails_airships_hotfix.mixins.json"],
+  "depends": { "fabricloader": ">=${fabric_loader_version}", "minecraft": "~${minecraft_version}", "java": ">=25" },
+  "suggests": { "magicdrive": "*" }
+}

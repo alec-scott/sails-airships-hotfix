@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "sails_airships_hotfix_gametest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["io.github.alecscott.sailshotfix.HotfixGameTests"] },
+  "depends": { "sails_airships_hotfix": "*", "magicdrive": "*", "fabric-gametest-api-v1": "*" }
+}

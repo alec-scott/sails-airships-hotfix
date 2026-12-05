@@ -1,0 +1,59 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${mod_version}+mc${minecraft_version}-fabric.${build_number}"
+group = maven_group
+base { archivesName = archives_base_name }
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    // Fabric API is only needed by the game tests; the hotfix itself is a pure mixin.
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // The patched mod: compile against it and load it in dev runs, never bundled.
+    implementation files(sails_jar)
+}
+
+processResources {
+    def props = [version: project.version, minecraft_version: minecraft_version, fabric_loader_version: fabric_loader_version]
+    inputs.properties(props)
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = java_version as int
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    from('LICENSE') { rename { "LICENSE_${base.archivesName.get()}" } }
+}
+
+// Server-side game tests (src/gametest). Run with ./gradlew runGameTest.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'sails_airships_hotfix_gametest'
+        enableGameTests = false // no runGameTest: see gametestJar below
+        enableClientGameTests = false
+    }
+}
+
+// Sails and Airships registers entity data serializers the vanilla way, which Fabric API rejects in development
+// environments only, so runGameTest cannot start with it. The tests are run on a production server instead
+// (see README): this jar holds them.
+tasks.register('gametestJar', Jar) {
+    archiveClassifier = 'gametest'
+    from sourceSets.gametest.output
+}
